@@ -192,7 +192,7 @@ export default function App() {
   return (
     <div className="min-h-dvh flex flex-col bg-[#0B0D12] text-[#F8FAFC]">
       {/* Top Bar */}
-      <header className="sticky top-0 z-20 flex items-center justify-between gap-2 px-4 pt-safe pb-3 border-b border-[#1E2430] bg-[#0F1219]">
+      <header className="sticky top-0 z-20 flex items-center justify-between gap-2 px-4 pt-safe pb-3 md:py-0 md:h-14 border-b border-[#1E2430] bg-[#0F1219]">
         <a href="/" onClick={handleLinkClick("overview")} className="flex items-center gap-2.5 min-w-0">
           <div className="w-7 h-7 rounded-lg flex items-center justify-center bg-emerald-500 text-[#04130D] shrink-0">
             <TrendingUp className="w-4 h-4 stroke-[2.5]" />
@@ -247,7 +247,7 @@ export default function App() {
       {/* Main Shell */}
       <div className="flex-1 flex min-h-0">
         {/* Desktop Left Rail */}
-        <aside className="hidden md:flex w-52 shrink-0 border-r border-[#1E2430] bg-[#0D1017] p-3 flex-col justify-between">
+        <aside className="hidden md:flex md:sticky md:top-14 md:self-start md:h-[calc(100dvh-3.5rem)] md:overflow-y-auto w-52 shrink-0 border-r border-[#1E2430] bg-[#0D1017] p-3 flex-col justify-between">
           <nav className="space-y-1">
             {navItems.map((item) => {
               const Icon = item.icon;
