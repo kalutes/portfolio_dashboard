@@ -1,0 +1,33 @@
+# Portfolio — Single-container Docker Compose stack (FastAPI + SQLite + Obsidian Ledger PWA + /mcp)
+
+services:
+  portfolio:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    user: "${PORTFOLIO_UID:-1000}:${PORTFOLIO_GID:-1000}"
+    environment:
+      TZ: ${TZ:-Asia/Tokyo}
+      PORTFOLIO_DB_PATH: /data/portfolio.sqlite
+      APP_PASSWORD: ${APP_PASSWORD:-}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-}
+      SNAPTRADE_CLIENT_ID: ${SNAPTRADE_CLIENT_ID:-}
+      SNAPTRADE_CONSUMER_KEY: ${SNAPTRADE_CONSUMER_KEY:-}
+      ENABLE_SCHEDULER: ${ENABLE_SCHEDULER:-true}
+      SYNC_TIMEZONE: ${TZ:-Asia/Tokyo}
+      SNAPSHOT_UTC_HOUR: ${SNAPSHOT_UTC_HOUR:-22}
+      CASHFLOW_URL: ${CASHFLOW_URL:-}
+    volumes:
+      - ${DATA_DIR:-./data}:/data
+    ports:
+      - "${PORTFOLIO_BIND_IP:-127.0.0.1}:${PORTFOLIO_PORT:-8001}:8001"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/api/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5

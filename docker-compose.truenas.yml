@@ -1,0 +1,32 @@
+# Portfolio — TrueNAS Custom App / Dockge Compose (prebuilt GHCR image)
+# Mount DATA_DIR to a TrueNAS dataset containing portfolio.sqlite (e.g. /mnt/pool/apps/portfolio).
+
+services:
+  portfolio:
+    image: ghcr.io/kalutes/portfolio_dashboard:latest
+    restart: unless-stopped
+    user: "${PORTFOLIO_UID:-1000}:${PORTFOLIO_GID:-1000}"
+    environment:
+      TZ: ${TZ:-Asia/Tokyo}
+      PORTFOLIO_DB_PATH: /data/portfolio.sqlite
+      APP_PASSWORD: ${APP_PASSWORD:-CHANGE_ME_USE_A_LONG_UNIQUE_PASSWORD}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-}
+      SNAPTRADE_CLIENT_ID: ${SNAPTRADE_CLIENT_ID:-CHANGE_ME}
+      SNAPTRADE_CONSUMER_KEY: ${SNAPTRADE_CONSUMER_KEY:-CHANGE_ME}
+      ENABLE_SCHEDULER: ${ENABLE_SCHEDULER:-true}
+      SYNC_TIMEZONE: ${TZ:-Asia/Tokyo}
+      SNAPSHOT_UTC_HOUR: ${SNAPSHOT_UTC_HOUR:-22}
+      CASHFLOW_URL: ${CASHFLOW_URL:-}
+    volumes:
+      - ${DATA_DIR:-/mnt/pool/apps/portfolio}:/data
+    ports:
+      - "${PORTFOLIO_PORT:-8001}:8001"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/api/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
