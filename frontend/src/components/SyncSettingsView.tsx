@@ -274,7 +274,7 @@ export function SyncSettingsView({ syncHealth, onDataChanged }: SyncSettingsView
             <select
               value={exclAccountId}
               onChange={(e) => setExclAccountId(e.target.value)}
-              className="sm:col-span-5 px-2.5 py-1.5 rounded-lg bg-[#0C0F17] border border-[#263042] text-slate-200 outline-none focus:border-emerald-500/70"
+              className="w-full min-w-0 sm:col-span-5 px-2.5 py-2 sm:py-1.5 rounded-lg bg-[#0C0F17] border border-[#263042] text-slate-200 outline-none focus:border-emerald-500/70"
             >
               <option value="">Select brokerage account...</option>
               {(syncHealth?.brokerage_accounts ?? []).map((a) => (
@@ -287,12 +287,12 @@ export function SyncSettingsView({ syncHealth, onDataChanged }: SyncSettingsView
               value={exclReason}
               onChange={(e) => setExclReason(e.target.value)}
               placeholder="Reason (e.g. Duplicate holdings)"
-              className="sm:col-span-5 px-2.5 py-1.5 rounded-lg bg-[#0C0F17] border border-[#263042] text-slate-100 outline-none focus:border-emerald-500/70"
+              className="w-full min-w-0 sm:col-span-5 px-2.5 py-2 sm:py-1.5 rounded-lg bg-[#0C0F17] border border-[#263042] text-slate-100 outline-none focus:border-emerald-500/70"
             />
             <button
               type="submit"
               disabled={busyAction !== null || !exclAccountId || !exclReason.trim()}
-              className="sm:col-span-2 px-3 py-1.5 rounded-lg font-semibold bg-emerald-500 text-[#04130D] hover:bg-emerald-400 disabled:opacity-40"
+              className="w-full sm:col-span-2 px-3 py-2 sm:py-1.5 rounded-lg font-semibold bg-emerald-500 text-[#04130D] hover:bg-emerald-400 disabled:opacity-40"
             >
               Exclude
             </button>
@@ -372,7 +372,7 @@ export function SyncSettingsView({ syncHealth, onDataChanged }: SyncSettingsView
             <select
               value={linkAcctId}
               onChange={(e) => setLinkAcctId(e.target.value)}
-              className="px-2.5 py-1.5 rounded-lg bg-[#0C0F17] border border-[#263042] text-slate-200 outline-none focus:border-emerald-500/70"
+              className="w-full min-w-0 px-2.5 py-2 sm:py-1.5 rounded-lg bg-[#0C0F17] border border-[#263042] text-slate-200 outline-none focus:border-emerald-500/70"
             >
               <option value="">Brokerage account...</option>
               {(syncHealth?.brokerage_accounts ?? []).map((a) => (
@@ -386,25 +386,25 @@ export function SyncSettingsView({ syncHealth, onDataChanged }: SyncSettingsView
               value={linkCovered}
               onChange={(e) => setLinkCovered(e.target.value)}
               title="Imported coverage cutoff (YYYY-MM-DD)"
-              className="px-2.5 py-1.5 rounded-lg bg-[#0C0F17] border border-[#263042] text-slate-100 outline-none focus:border-emerald-500/70"
+              className="w-full min-w-0 px-2.5 py-2 sm:py-1.5 rounded-lg bg-[#0C0F17] border border-[#263042] text-slate-100 outline-none focus:border-emerald-500/70"
             />
             <input
               value={linkInst}
               onChange={(e) => setLinkInst(e.target.value)}
               placeholder="Imported institution label"
-              className="px-2.5 py-1.5 rounded-lg bg-[#0C0F17] border border-[#263042] text-slate-100 outline-none focus:border-emerald-500/70"
+              className="w-full min-w-0 px-2.5 py-2 sm:py-1.5 rounded-lg bg-[#0C0F17] border border-[#263042] text-slate-100 outline-none focus:border-emerald-500/70"
             />
-            <div className="flex gap-2">
+            <div className="flex gap-2 min-w-0">
               <input
                 value={linkAcctName}
                 onChange={(e) => setLinkAcctName(e.target.value)}
                 placeholder="Imported account label"
-                className="flex-1 px-2.5 py-1.5 rounded-lg bg-[#0C0F17] border border-[#263042] text-slate-100 outline-none focus:border-emerald-500/70"
+                className="flex-1 min-w-0 px-2.5 py-2 sm:py-1.5 rounded-lg bg-[#0C0F17] border border-[#263042] text-slate-100 outline-none focus:border-emerald-500/70"
               />
               <button
                 type="submit"
                 disabled={busyAction !== null || !linkAcctId || !linkAcctName || !linkInst || !linkCovered}
-                className="px-3 py-1.5 rounded-lg font-semibold bg-emerald-500 text-[#04130D] hover:bg-emerald-400 disabled:opacity-40"
+                className="px-3 py-2 sm:py-1.5 rounded-lg font-semibold bg-emerald-500 text-[#04130D] hover:bg-emerald-400 disabled:opacity-40 shrink-0"
               >
                 Link
               </button>

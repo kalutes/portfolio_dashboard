@@ -157,23 +157,23 @@ export function TradesView({ currency, filters, onChangeFilters, refreshKey }: T
         </div>
       )}
 
-      {/* Filter Bar (matches Cashflow LedgerView) */}
+      {/* Filter Bar (stacks vertically on mobile) */}
       <div className="p-3 rounded-xl bg-[#121621] border border-[#1E2534] space-y-2.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative flex-1 min-w-[180px]">
+        <div className="grid grid-cols-1 sm:flex sm:flex-wrap sm:items-center gap-2">
+          <div className="relative sm:flex-1 sm:min-w-[180px]">
             <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search symbol, account, date..."
-              className="w-full pl-8 pr-3 py-1.5 rounded-lg text-xs bg-[#0C0F17] border border-[#263042] text-slate-100 placeholder:text-slate-500 outline-none focus:border-emerald-500/70"
+              className="w-full pl-8 pr-3 py-2 sm:py-1.5 rounded-lg text-xs bg-[#0C0F17] border border-[#263042] text-slate-100 placeholder:text-slate-500 outline-none focus:border-emerald-500/70"
             />
           </div>
 
           <select
             value={filters.account}
             onChange={(e) => onChangeFilters({ ...filters, account: e.target.value })}
-            className="px-2.5 py-1.5 rounded-lg text-xs bg-[#0C0F17] border border-[#263042] text-slate-200 outline-none focus:border-emerald-500/70"
+            className="w-full sm:w-auto sm:max-w-[240px] min-w-0 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs bg-[#0C0F17] border border-[#263042] text-slate-200 outline-none focus:border-emerald-500/70"
           >
             <option value="">All Accounts</option>
             {(meta?.accounts ?? []).map((a) => (
@@ -183,7 +183,7 @@ export function TradesView({ currency, filters, onChangeFilters, refreshKey }: T
             ))}
           </select>
 
-          <div className="inline-flex rounded-lg p-0.5 bg-[#0C0F17] border border-[#263042] text-xs">
+          <div className="grid grid-cols-3 sm:inline-flex rounded-lg p-0.5 bg-[#0C0F17] border border-[#263042] text-xs">
             {(
               [
                 ["", "All"],
@@ -195,7 +195,7 @@ export function TradesView({ currency, filters, onChangeFilters, refreshKey }: T
                 key={label}
                 type="button"
                 onClick={() => onChangeFilters({ ...filters, side: val })}
-                className={`px-2.5 py-1 rounded-md font-medium transition ${
+                className={`px-2.5 py-1.5 sm:py-1 rounded-md font-medium text-center transition ${
                   filters.side === val ? "bg-[#1E293B] text-slate-50" : "text-slate-400 hover:text-slate-200"
                 }`}
               >
@@ -247,9 +247,9 @@ export function TradesView({ currency, filters, onChangeFilters, refreshKey }: T
         ) : (
           <div className="divide-y divide-[#1C2333]">
             {rows.map((t) => (
-              <div key={t.id} className="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-white/[0.02] transition">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
+              <div key={t.id} className="flex items-start justify-between gap-2.5 px-3.5 sm:px-4 py-2.5 hover:bg-white/[0.02] transition">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 min-w-0">
                     <span
                       className={`text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded border shrink-0 ${
                         t.side === "BUY"
@@ -259,17 +259,17 @@ export function TradesView({ currency, filters, onChangeFilters, refreshKey }: T
                     >
                       {t.side}
                     </span>
-                    <span className="text-xs font-semibold font-mono text-slate-100">{t.symbol}</span>
-                    <span className="text-xs text-slate-400 truncate">{t.description !== t.symbol ? t.description : ""}</span>
+                    <span className="text-xs font-semibold font-mono text-slate-100 shrink-0">{t.symbol}</span>
+                    {t.description !== t.symbol && (
+                      <span className="text-xs text-slate-400 truncate">{t.description}</span>
+                    )}
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-0.5">
+                  <div className="text-xs text-slate-500 mt-0.5 truncate">
                     <span className="font-mono text-slate-400">{t.date}</span>
-                    <span>·</span>
-                    <span className="truncate">
+                    {" · "}
+                    <span>
                       {t.institution} · {t.account}
                     </span>
-                    <span>·</span>
-                    <span className="text-[11px]">{t.source}</span>
                   </div>
                 </div>
 

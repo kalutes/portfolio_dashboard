@@ -1,4 +1,4 @@
-const CACHE_NAME = "portfolio-shell-v1";
+const CACHE_NAME = "portfolio-shell-v2";
 const SHELL_ASSETS = ["/", "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png"];
 
 self.addEventListener("install", (event) => {

@@ -134,23 +134,23 @@ export function HoldingsView({
 
   return (
     <div className="space-y-3">
-      {/* Filter Bar */}
+      {/* Filter Bar (stacks vertically on mobile to avoid overflow) */}
       <div className="p-3 rounded-xl bg-[#121621] border border-[#1E2534] space-y-2.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative flex-1 min-w-[160px]">
+        <div className="grid grid-cols-1 sm:flex sm:flex-wrap sm:items-center gap-2">
+          <div className="relative sm:flex-1 sm:min-w-[160px]">
             <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Filter symbol..."
-              className="w-full pl-8 pr-3 py-1.5 rounded-lg text-xs bg-[#0C0F17] border border-[#263042] text-slate-100 placeholder:text-slate-500 outline-none focus:border-emerald-500/70"
+              className="w-full pl-8 pr-3 py-2 sm:py-1.5 rounded-lg text-xs bg-[#0C0F17] border border-[#263042] text-slate-100 placeholder:text-slate-500 outline-none focus:border-emerald-500/70"
             />
           </div>
 
           <select
             value={filters.account}
             onChange={(e) => onChangeFilters({ ...filters, account: e.target.value })}
-            className="px-2.5 py-1.5 rounded-lg text-xs bg-[#0C0F17] border border-[#263042] text-slate-200 outline-none focus:border-emerald-500/70"
+            className="w-full sm:w-auto sm:max-w-[220px] min-w-0 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs bg-[#0C0F17] border border-[#263042] text-slate-200 outline-none focus:border-emerald-500/70"
           >
             <option value="">All Accounts</option>
             {accounts.map((a) => (
@@ -163,7 +163,7 @@ export function HoldingsView({
           <select
             value={filters.assetClass}
             onChange={(e) => onChangeFilters({ ...filters, assetClass: e.target.value })}
-            className="px-2.5 py-1.5 rounded-lg text-xs bg-[#0C0F17] border border-[#263042] text-slate-200 outline-none focus:border-emerald-500/70"
+            className="w-full sm:w-auto min-w-0 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs bg-[#0C0F17] border border-[#263042] text-slate-200 outline-none focus:border-emerald-500/70"
           >
             <option value="">All Asset Classes</option>
             {assetClassOptions.map((ac) => (
@@ -179,7 +179,7 @@ export function HoldingsView({
               setManualFocusHoldingId(null);
               setManualOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-[#04130D] hover:bg-emerald-400 transition ml-auto"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-[#04130D] hover:bg-emerald-400 transition sm:ml-auto"
           >
             <Plus className="w-3.5 h-3.5" /> Manage Manual Holdings
           </button>
@@ -217,10 +217,11 @@ export function HoldingsView({
               const rowKey = `${h.account_id}:${h.symbol}:${h.id ?? idx}`;
               const isExpanded = Boolean(expandedLots[rowKey]);
               return (
-                <div key={rowKey} className="px-4 py-3 hover:bg-white/[0.02] transition">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
+                <div key={rowKey} className="px-3.5 sm:px-4 py-3 hover:bg-white/[0.02] transition space-y-1.5">
+                  {/* Top Row: Symbol on left, Value + Gain on right */}
+                  <div className="flex items-start justify-between gap-2 min-w-0">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <span className="text-xs font-semibold font-mono text-slate-50">{h.symbol}</span>
                         {h.cash_equivalent && (
                           <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-700/50 text-slate-300">Cash Eq</span>
@@ -264,30 +265,8 @@ export function HoldingsView({
                           </span>
                         )}
                       </div>
-
                       <div className="text-xs text-slate-500 mt-0.5 truncate">
                         {h.account_name} · {h.description}
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono tabular-nums text-slate-400 mt-1">
-                        <span>{formatUnits(h.units)} units</span>
-                        {h.price !== null && <span>@ {formatMoney(h.price, currency)}</span>}
-                        {!h.cash_equivalent && (
-                          <span>Basis {formatMoney(h.cost_basis, currency)}</span>
-                        )}
-                        {h.acquired_date && <span>Acq {h.acquired_date}</span>}
-                        {h.lot_count > 0 && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setExpandedLots((prev) => ({ ...prev, [rowKey]: !prev[rowKey] }))
-                            }
-                            className="inline-flex items-center gap-0.5 text-emerald-400 hover:text-emerald-300"
-                          >
-                            {isExpanded ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
-                            {h.lot_count} lot{h.lot_count === 1 ? "" : "s"}
-                          </button>
-                        )}
                       </div>
                     </div>
 
@@ -295,7 +274,7 @@ export function HoldingsView({
                       <div className="text-sm font-semibold text-slate-50">{formatMoney(h.value, currency)}</div>
                       {!h.cash_equivalent && (
                         <div
-                          className={`text-xs ${
+                          className={`text-[11px] sm:text-xs ${
                             h.gain === null
                               ? "text-slate-500"
                               : h.gain >= 0
@@ -308,6 +287,26 @@ export function HoldingsView({
                         </div>
                       )}
                     </div>
+                  </div>
+
+                  {/* Metadata Row */}
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono tabular-nums text-slate-400">
+                    <span>{formatUnits(h.units)} units</span>
+                    {h.price !== null && <span>@ {formatMoney(h.price, currency)}</span>}
+                    {!h.cash_equivalent && <span>Basis {formatMoney(h.cost_basis, currency)}</span>}
+                    {h.acquired_date && <span>Acq {h.acquired_date}</span>}
+                    {h.lot_count > 0 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedLots((prev) => ({ ...prev, [rowKey]: !prev[rowKey] }))
+                        }
+                        className="inline-flex items-center gap-0.5 text-emerald-400 hover:text-emerald-300"
+                      >
+                        {isExpanded ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
+                        {h.lot_count} lot{h.lot_count === 1 ? "" : "s"}
+                      </button>
+                    )}
                   </div>
 
                   {/* Expanded Tax Lots */}

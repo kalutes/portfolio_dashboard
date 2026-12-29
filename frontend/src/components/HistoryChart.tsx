@@ -32,7 +32,7 @@ export function HistoryChart({ history, currency }: HistoryChartProps) {
     const el = svgRef.current;
     if (!el) return;
     const obs = new ResizeObserver(([entry]) => {
-      setWidth(Math.max(280, Math.round(entry.contentRect.width)));
+      setWidth(Math.max(260, Math.round(entry.contentRect.width)));
     });
     obs.observe(el);
     return () => obs.disconnect();
@@ -99,8 +99,8 @@ export function HistoryChart({ history, currency }: HistoryChartProps) {
   const rangeDelta = endVal - startVal;
   const rangePct = startVal > 0 ? (rangeDelta / startVal) * 100 : null;
 
-  const padLeft = 56;
-  const padRight = 14;
+  const padLeft = 52;
+  const padRight = 10;
   const plotW = Math.max(120, width - padLeft - padRight);
   const plotTop = 16;
   const plotBottom = 192;
@@ -138,90 +138,45 @@ export function HistoryChart({ history, currency }: HistoryChartProps) {
 
   return (
     <div className="p-4 rounded-xl bg-[#121621] border border-[#1E2534] space-y-3">
-      {/* Header Row */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="min-w-0">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">Portfolio History</h2>
-          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 mt-1 min-h-[28px]">
-            <span className="text-xl font-semibold font-mono tabular-nums text-slate-50 whitespace-nowrap">
-              {formatMoney(activePoint.known, currency)}
-            </span>
-            <span className="text-xs font-mono text-slate-400 whitespace-nowrap">
-              {formatIsoDateLabel(activePoint.day)}
-            </span>
-            {rangePct !== null && (
-              <span
-                className={`text-xs font-mono tabular-nums whitespace-nowrap ${
-                  rangeDelta >= 0 ? "text-emerald-400" : "text-rose-400"
-                }`}
-              >
-                {range}: {formatMoney(rangeDelta, currency, true)} ({formatPercent(rangePct)})
-              </span>
-            )}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <input
-            type="date"
-            min={allPoints[0].day}
-            max={latestDay}
-            value={activePoint.day}
-            onChange={(e) => {
-              const target = e.target.value;
-              if (allPoints.some((p) => p.day === target)) {
-                setRange("All");
-                setSelectedDay(target);
-              }
-            }}
-            className="px-2 py-1 rounded-lg text-xs font-mono bg-[#0C0F17] border border-[#263042] text-slate-300 outline-none focus:border-emerald-500/70"
-          />
-
-          <div className="inline-flex rounded-lg p-0.5 bg-[#0C0F17] border border-[#263042] text-xs font-mono">
-            {(["1Y", "5Y", "All"] as const).map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => {
-                  setRange(r);
-                  setSelectedDay(latestDay);
-                }}
-                className={`px-2.5 py-1 rounded-md transition ${
-                  range === r ? "bg-emerald-500 text-[#04130D] font-semibold" : "text-slate-400 hover:text-slate-200"
-                }`}
-              >
-                {r}
-              </button>
-            ))}
-          </div>
+      {/* Row 1: Title + Range Selector (fixed 1 line) */}
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">Portfolio History</h2>
+        <div className="inline-flex rounded-lg p-0.5 bg-[#0C0F17] border border-[#263042] text-xs font-mono shrink-0">
+          {(["1Y", "5Y", "All"] as const).map((r) => (
+            <button
+              key={r}
+              type="button"
+              onClick={() => {
+                setRange(r);
+                setSelectedDay(latestDay);
+              }}
+              className={`px-2.5 py-1 rounded-md transition ${
+                range === r ? "bg-emerald-500 text-[#04130D] font-semibold" : "text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              {r}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Always-mounted Fixed-Height Status Row (prevents chart & slider from jumping while scrubbing) */}
-      <div className="flex flex-wrap items-center gap-1.5 text-[11px] min-h-[24px]">
-        {activePoint.missing === 0 && activePoint.estimated === 0 && !activePoint.stale ? (
-          <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-300/90 border border-emerald-500/20">
-            Full valuation
+      {/* Row 2 & 3: Fixed vertical stack so value/date/delta NEVER wrap or shift the chart below */}
+      <div className="space-y-0.5">
+        <div className="flex items-baseline justify-between gap-2 min-w-0">
+          <span className="text-xl font-semibold font-mono tabular-nums text-slate-50 truncate">
+            {formatMoney(activePoint.known, currency)}
           </span>
-        ) : (
-          <>
-            {activePoint.missing > 0 && (
-              <span className="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                Partial subtotal ({activePoint.missing} unpriced)
-              </span>
-            )}
-            {activePoint.estimated > 0 && (
-              <span className="px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-300 border border-sky-500/20">
-                {activePoint.estimated} estimated holding(s)
-              </span>
-            )}
-            {activePoint.stale && (
-              <span className="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-300 border border-amber-500/20">
-                Carried-forward / stale source
-              </span>
-            )}
-          </>
-        )}
+          <span className="text-xs font-mono text-slate-400 shrink-0">{formatIsoDateLabel(activePoint.day)}</span>
+        </div>
+        <div className="text-xs font-mono tabular-nums truncate h-4">
+          {rangePct !== null ? (
+            <span className={rangeDelta >= 0 ? "text-emerald-400" : "text-rose-400"}>
+              {range}: {formatMoney(rangeDelta, currency, true)} ({formatPercent(rangePct)})
+            </span>
+          ) : (
+            <span className="text-slate-500">&nbsp;</span>
+          )}
+        </div>
       </div>
 
       {/* Interactive SVG Chart */}
@@ -232,7 +187,7 @@ export function HistoryChart({ history, currency }: HistoryChartProps) {
         role="img"
         aria-label="Historical portfolio valuation chart"
         onPointerMove={(e) => {
-          if (e.pointerType === "touch" && e.buttons === 0) return;
+          if (e.pointerType !== "mouse" && e.buttons === 0) return;
           pickFromPointer(e.clientX, e.currentTarget.getBoundingClientRect());
         }}
         onPointerDown={(e) => pickFromPointer(e.clientX, e.currentTarget.getBoundingClientRect())}
@@ -250,7 +205,7 @@ export function HistoryChart({ history, currency }: HistoryChartProps) {
           return (
             <g key={frac}>
               <line x1={padLeft} x2={width - padRight} y1={y} y2={y} stroke="#1C2333" strokeWidth="1" />
-              <text x={padLeft - 8} y={y + 4} textAnchor="end" fill="#64748B" fontSize="10" fontFamily="monospace">
+              <text x={padLeft - 6} y={y + 4} textAnchor="end" fill="#64748B" fontSize="10" fontFamily="monospace">
                 {formatMoneyCompact(val, currency)}
               </text>
             </g>
@@ -294,7 +249,7 @@ export function HistoryChart({ history, currency }: HistoryChartProps) {
         </text>
       </svg>
 
-      {/* Keyboard / Mobile Scrubber */}
+      {/* Keyboard / Mobile Scrubber (always fixed directly below SVG; nothing above it changes height) */}
       <input
         type="range"
         aria-label="Inspect historical date"
@@ -302,11 +257,56 @@ export function HistoryChart({ history, currency }: HistoryChartProps) {
         max={Math.max(0, points.length - 1)}
         value={activeIndex}
         onChange={(e) => setSelectedDay(points[Number(e.target.value)].day)}
-        className="w-full accent-emerald-500 h-1.5 bg-[#1C2333] rounded-lg cursor-pointer"
+        className="w-full accent-emerald-500 h-2 bg-[#1C2333] rounded-lg cursor-pointer"
       />
 
+      {/* Status Pills BELOW slider in single-line scrollable strip (never shifts slider on mobile!) */}
+      <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#1C2333]">
+        <div className="flex items-center gap-1.5 text-[11px] overflow-x-auto whitespace-nowrap min-w-0 py-0.5">
+          {activePoint.missing === 0 && activePoint.estimated === 0 && !activePoint.stale ? (
+            <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-300/90 border border-emerald-500/20 shrink-0">
+              Full valuation
+            </span>
+          ) : (
+            <>
+              {activePoint.missing > 0 && (
+                <span className="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">
+                  Partial ({activePoint.missing} unpriced)
+                </span>
+              )}
+              {activePoint.estimated > 0 && (
+                <span className="px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-300 border border-sky-500/20 shrink-0">
+                  {activePoint.estimated} est.
+                </span>
+              )}
+              {activePoint.stale && (
+                <span className="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-300 border border-amber-500/20 shrink-0">
+                  Stale
+                </span>
+              )}
+            </>
+          )}
+        </div>
+
+        <input
+          type="date"
+          aria-label="Jump to date"
+          min={allPoints[0].day}
+          max={latestDay}
+          value={activePoint.day}
+          onChange={(e) => {
+            const target = e.target.value;
+            if (allPoints.some((p) => p.day === target)) {
+              setRange("All");
+              setSelectedDay(target);
+            }
+          }}
+          className="px-2 py-1 rounded-lg text-xs font-mono bg-[#0C0F17] border border-[#263042] text-slate-300 outline-none focus:border-emerald-500/70 shrink-0"
+        />
+      </div>
+
       {/* Toggleable Historical Day Holdings Breakdown */}
-      <div className="pt-1 border-t border-[#1C2333]">
+      <div>
         <button
           type="button"
           onClick={() => setShowHoldings((v) => !v)}
@@ -332,7 +332,7 @@ export function HistoryChart({ history, currency }: HistoryChartProps) {
                       <th className="text-left py-2 px-3 font-medium">Holding</th>
                       <th className="text-right py-2 px-3 font-medium">Units</th>
                       <th className="text-right py-2 px-3 font-medium">Value</th>
-                      <th className="text-right py-2 px-3 font-medium">Method</th>
+                      <th className="hidden sm:table-cell text-right py-2 px-3 font-medium">Method</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#181E2A]">
@@ -345,7 +345,7 @@ export function HistoryChart({ history, currency }: HistoryChartProps) {
                         <td className="py-1.5 px-3 text-right font-mono tabular-nums text-slate-100">
                           {h.value === null ? <span className="text-amber-300">Unpriced</span> : formatMoney(h.value, currency)}
                         </td>
-                        <td className="py-1.5 px-3 text-right text-slate-500">
+                        <td className="hidden sm:table-cell py-1.5 px-3 text-right text-slate-500">
                           {methodLabel(h.method)}
                           {h.previous ? ` · ${h.previous}` : ""}
                         </td>
@@ -355,7 +355,9 @@ export function HistoryChart({ history, currency }: HistoryChartProps) {
                 </table>
               </div>
             ) : (
-              <div className="text-xs text-slate-500 py-2">No holdings recorded for this date.</div>
+              <div className="text-xs text-slate-500 py-2">
+                {snapLoading ? "Loading holdings..." : "No holdings recorded for this date."}
+              </div>
             )}
           </div>
         )}

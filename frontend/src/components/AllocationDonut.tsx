@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ArrowRight } from "lucide-react";
 import { formatMoney, formatPercent, formatShare } from "../format";
 import type { AllocationResponse, Currency } from "../types";
 
@@ -43,15 +44,17 @@ export function AllocationDonut({ allocation, currency, onSelectSymbol }: Alloca
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      {/* SVG Donut + Fixed-Height Inspector (never shifts layout on hover) */}
+      {/* SVG Donut + Fixed-Height Inspector */}
       <div className="lg:col-span-5 flex flex-col items-center">
         <div className="relative w-56 h-56 shrink-0">
           <svg
             viewBox="0 0 240 240"
-            className="w-full h-full"
+            className="w-full h-full select-none"
             role="group"
             aria-label="Portfolio allocation donut"
-            onPointerLeave={() => setHovered(null)}
+            onPointerLeave={(e) => {
+              if (e.pointerType === "mouse") setHovered(null);
+            }}
           >
             <circle cx="120" cy="120" r={radius} fill="none" stroke="#182030" strokeWidth="26" />
             {rows.map((slice, i) => {
@@ -68,9 +71,19 @@ export function AllocationDonut({ allocation, currency, onSelectSymbol }: Alloca
                   tabIndex={0}
                   role="button"
                   aria-pressed={selected === i}
-                  onPointerEnter={() => setHovered(i)}
-                  onFocus={() => setSelected(i)}
-                  onClick={() => setSelected(selected === i ? null : i)}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType === "mouse") setHovered(i);
+                  }}
+                  onClick={() => setSelected((prev) => (prev === i ? null : i))}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setSelected((prev) => (prev === i ? null : i));
+                    } else if (e.key === "Escape") {
+                      setSelected(null);
+                      setHovered(null);
+                    }
+                  }}
                   style={{ opacity: active === null || isFocused ? 1 : 0.28 }}
                 >
                   {slice.segments.map((part, j) => {
@@ -115,7 +128,7 @@ export function AllocationDonut({ allocation, currency, onSelectSymbol }: Alloca
               </span>
             )}
             <span
-              className={`font-mono tabular-nums ${
+              className={`font-mono tabular-nums truncate max-w-full ${
                 activeRow ? "text-xs text-slate-300 mt-0.5" : "text-base font-semibold text-slate-50 mt-1"
               }`}
             >
@@ -136,8 +149,8 @@ export function AllocationDonut({ allocation, currency, onSelectSymbol }: Alloca
           </span>
         </div>
 
-        {/* Always-mounted Fixed-Height Inspector Box (prevents layout jitter) */}
-        <div className="w-full mt-3 p-3 rounded-lg bg-[#0C0F17] border border-[#1C2333] text-xs min-h-[116px] flex flex-col justify-center">
+        {/* Always-mounted Fixed-Height Inspector Box */}
+        <div className="w-full mt-3 p-3 rounded-lg bg-[#0C0F17] border border-[#1C2333] text-xs min-h-[124px] flex flex-col justify-center">
           {activeRow ? (
             <div className="space-y-1.5">
               <div className="flex items-center justify-between gap-2">
@@ -155,14 +168,14 @@ export function AllocationDonut({ allocation, currency, onSelectSymbol }: Alloca
               </div>
 
               {!activeRow.is_cash ? (
-                <div className="grid grid-cols-2 gap-2 pt-1 border-t border-[#181E2A] font-mono tabular-nums">
-                  <div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2 pt-1.5 border-t border-[#181E2A] font-mono tabular-nums">
+                  <div className="flex items-center justify-between sm:block">
                     <div className="text-[11px] text-slate-500">
                       Basis{activeRow.basis_estimated ? " (est.)" : ""}
                     </div>
                     <div className="text-slate-300">{formatMoney(activeRow.cost_basis, currency)}</div>
                   </div>
-                  <div className="text-right">
+                  <div className="flex items-center justify-between sm:block sm:text-right">
                     <div className="text-[11px] text-slate-500">Unrealized G/L</div>
                     <div
                       className={
@@ -182,15 +195,28 @@ export function AllocationDonut({ allocation, currency, onSelectSymbol }: Alloca
                 <div className="text-slate-500 pt-1 border-t border-[#181E2A]">Cash and cash equivalents</div>
               )}
 
-              {activeRow.basis_estimated && (
-                <div className="text-[11px] text-amber-300/90 leading-snug">
-                  Missing basis ({formatMoney(activeRow.missing_basis_value, currency)}) treated as break-even.
-                </div>
-              )}
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                {activeRow.basis_estimated ? (
+                  <span className="text-[11px] text-amber-300/90 leading-snug">
+                    {formatMoney(activeRow.missing_basis_value, currency)} missing basis (break-even)
+                  </span>
+                ) : (
+                  <span />
+                )}
+                {onSelectSymbol && allocation.group_by === "symbol" && !activeRow.is_cash && (
+                  <button
+                    type="button"
+                    onClick={() => onSelectSymbol(activeRow.symbol)}
+                    className="inline-flex items-center gap-1 text-[11px] text-emerald-400 hover:text-emerald-300 shrink-0"
+                  >
+                    Inspect <ArrowRight className="w-3 h-3" />
+                  </button>
+                )}
+              </div>
             </div>
           ) : (
             <div className="text-center text-slate-500 space-y-1">
-              <div>Hover or tap a slice to inspect cost basis &amp; gain.</div>
+              <div>Tap or hover a slice to inspect cost basis &amp; gain.</div>
               {allocation.concentration.top_3_pct !== null && (
                 <div className="font-mono text-[11px] text-slate-400">
                   Top 1: {allocation.concentration.top_1_pct}% · Top 3: {allocation.concentration.top_3_pct}% · Top 5:{" "}
@@ -202,8 +228,8 @@ export function AllocationDonut({ allocation, currency, onSelectSymbol }: Alloca
         </div>
       </div>
 
-      {/* Ranked Breakdown List */}
-      <div className="lg:col-span-7 divide-y divide-[#1C2333] max-h-96 overflow-y-auto pr-1">
+      {/* Ranked Breakdown List (touch taps select cleanly; mouse hovers preview) */}
+      <div className="lg:col-span-7 divide-y divide-[#1C2333] max-h-96 overflow-y-auto pr-0.5">
         {rows.map((row, i) => {
           const color = row.is_cash ? "#64748B" : PALETTE[i % PALETTE.length];
           const isFocused = active === i;
@@ -211,19 +237,18 @@ export function AllocationDonut({ allocation, currency, onSelectSymbol }: Alloca
             <button
               key={row.key}
               type="button"
-              onMouseEnter={() => setHovered(i)}
-              onMouseLeave={() => setHovered(null)}
-              onClick={() => {
-                setSelected(selected === i ? null : i);
-                if (onSelectSymbol && allocation.group_by === "symbol" && !row.is_cash) {
-                  onSelectSymbol(row.symbol);
-                }
+              onPointerEnter={(e) => {
+                if (e.pointerType === "mouse") setHovered(i);
               }}
-              className={`w-full text-left flex items-center justify-between gap-3 py-2 px-2 rounded-lg transition ${
-                isFocused ? "bg-white/[0.04]" : "hover:bg-white/[0.02]"
+              onPointerLeave={(e) => {
+                if (e.pointerType === "mouse") setHovered(null);
+              }}
+              onClick={() => setSelected((prev) => (prev === i ? null : i))}
+              className={`w-full text-left flex items-center justify-between gap-2 py-2 px-2 rounded-lg transition ${
+                isFocused ? "bg-white/[0.05]" : "hover:bg-white/[0.02]"
               }`}
             >
-              <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex items-center gap-2 min-w-0">
                 <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: color }} />
                 <span className="text-xs font-medium text-slate-100 truncate">{row.symbol}</span>
                 {row.asset_class && allocation.group_by === "symbol" && !row.is_cash && (
@@ -238,7 +263,7 @@ export function AllocationDonut({ allocation, currency, onSelectSymbol }: Alloca
                 )}
               </div>
 
-              <div className="flex items-center gap-3 font-mono tabular-nums shrink-0 text-right">
+              <div className="flex items-center gap-2.5 font-mono tabular-nums shrink-0 text-right">
                 {!row.is_cash && row.gain_percent !== null && (
                   <span
                     className={`hidden sm:inline text-xs ${
@@ -248,10 +273,8 @@ export function AllocationDonut({ allocation, currency, onSelectSymbol }: Alloca
                     {formatPercent(row.gain_percent)}
                   </span>
                 )}
-                <span className="text-xs font-semibold text-slate-100 min-w-[78px]">
-                  {formatMoney(row.amount, currency)}
-                </span>
-                <span className="text-xs text-slate-400 w-12">{formatShare(row.percent)}</span>
+                <span className="text-xs font-semibold text-slate-100">{formatMoney(row.amount, currency)}</span>
+                <span className="text-[11px] text-slate-400 w-10 sm:w-12">{formatShare(row.percent)}</span>
               </div>
             </button>
           );

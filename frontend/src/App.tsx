@@ -190,7 +190,7 @@ export default function App() {
   const fxOk = Boolean(syncHealth?.fx_latest_rate);
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#0B0D12] text-[#F8FAFC]">
+    <div className="min-h-dvh flex flex-col bg-[#0B0D12] text-[#F8FAFC] overflow-x-clip">
       {/* Top Bar */}
       <header className="sticky top-0 z-20 flex items-center justify-between gap-2 px-4 pt-safe pb-3 md:py-0 md:h-14 border-b border-[#1E2430] bg-[#0F1219]">
         <a href="/" onClick={handleLinkClick("overview")} className="flex items-center gap-2.5 min-w-0">
